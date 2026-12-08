@@ -36,6 +36,12 @@ $env:PYTHONPATH = "."
 
 On Windows, update `config/config.yaml` with Windows-readable paths or test-fixture paths. The default Linux paths may not exist and are safely skipped. The Windows process is therefore useful for validating the engine, file-integrity monitoring, detections, incidents, and reports, but it cannot perform Linux firewall, auditd, journald, or systemd actions.
 
+If Telegram reports missing credentials, install the project dependencies into the same virtual environment used to start VitalGuard:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
 The default configuration is human-approval mode. A brute-force incident is recorded and queued as pending; it does not silently modify the firewall. Use a separately reviewed admin workflow to call `ResponseEngine.handle(incident, approved=True)`.
 
 ## Configuration and operation
@@ -70,6 +76,17 @@ TELEGRAM_CHAT_ID=your-chat-id
 VitalGuard loads `.env` automatically through `python-dotenv`. The repository includes `.env.example` as a template. The real `.env` file is excluded by `.gitignore`; never commit the token to Git or paste it into source code.
 
 The first report is sent when the service starts. Subsequent reports use the configured interval, which defaults to one hour. If credentials are missing or Telegram is unreachable, VitalGuard prints/logs the condition and continues monitoring.
+
+### Telegram commands
+
+When VitalGuard is running with Telegram enabled, send these commands from the configured administrator chat:
+
+```text
+/health  - returns host, platform, Python, disk, and uptime status
+/report  - returns incident totals, severity counts, and the five latest incidents
+```
+
+Commands from any other chat are ignored. The command listener uses Telegram polling and does not expose an unauthenticated server-control interface.
 
 ## Wazuh integration boundary
 

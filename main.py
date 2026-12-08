@@ -11,6 +11,7 @@ from core.threat_detector import ThreatDetector
 from collectors.auth_monitor import AuthMonitor
 from collectors.file_integrity import FileIntegrityCollector
 from notifications.telegram import TelegramNotifier
+from core.health import server_health
 
 def show_startup_banner(config):
     """Display a compact security-console banner on interactive startup."""
@@ -51,6 +52,7 @@ if __name__ == "__main__":
     telegram = TelegramNotifier()
     telegram_enabled = config.get("notifications", {}).get("telegram_enabled", False) and telegram.configured
     last_status = 0
+    telegram_offset = None
     if telegram_enabled:
         telegram.send_status(socket.gethostname(), incidents, config["app"].get("approval_mode", True))
         last_status = time.monotonic()
@@ -59,6 +61,21 @@ if __name__ == "__main__":
     try:
         while True:
             monitor.run_once()
+            if telegram_enabled:
+                for update in telegram.get_updates(telegram_offset):
+                    update_id = update.get("update_id")
+                    if update_id is not None:
+                        telegram_offset = update_id + 1
+                    message = update.get("message", {})
+                    chat_id = str(message.get("chat", {}).get("id", ""))
+                    command = (message.get("text", "").strip().split() or [""])[0].lower()
+                    # Only the configured administrator chat may request server data.
+                    if chat_id != str(telegram.chat_id):
+                        continue
+                    if command == "/health":
+                        telegram.send_health(server_health(config["app"]["state_dir"]))
+                    elif command == "/report":
+                        telegram.send_report(incidents)
             status_interval = config.get("notifications", {}).get("status_interval_seconds", 3600)
             if telegram_enabled and time.monotonic() - last_status >= status_interval:
                 telegram.send_status(socket.gethostname(), incidents, config["app"].get("approval_mode", True))
