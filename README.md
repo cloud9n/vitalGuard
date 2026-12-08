@@ -51,7 +51,25 @@ m = IncidentManager("state", "logs/vitalguard.jsonl")
 r = ReportGenerator(m); r.write_json("report.json"); r.write_html("report.html")
 ```
 
-Telegram uses `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`; unavailable Telegram does not stop collection. Secrets are never placed in YAML or source.
+Telegram uses `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`; unavailable Telegram does not stop collection. Secrets are never placed in YAML or source. When `notifications.telegram_enabled` is set to `true`, VitalGuard sends a startup status report and periodic status reports using `status_interval_seconds`.
+
+### Telegram setup with `.env`
+
+1. Create a bot through Telegram's official `@BotFather` and copy the bot token.
+2. Send a message to the bot or add it to the intended group.
+3. Obtain the destination chat ID.
+4. Open the `.env` file in the project root and set the credentials:
+
+```dotenv
+TELEGRAM_BOT_TOKEN=your-bot-token
+TELEGRAM_CHAT_ID=your-chat-id
+```
+
+5. Confirm `telegram_enabled: true` in `config/config.yaml` and start VitalGuard.
+
+VitalGuard loads `.env` automatically through `python-dotenv`. The repository includes `.env.example` as a template. The real `.env` file is excluded by `.gitignore`; never commit the token to Git or paste it into source code.
+
+The first report is sent when the service starts. Subsequent reports use the configured interval, which defaults to one hour. If credentials are missing or Telegram is unreachable, VitalGuard prints/logs the condition and continues monitoring.
 
 ## Wazuh integration boundary
 

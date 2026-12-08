@@ -17,7 +17,8 @@ response:
   block_duration_seconds: 3600
   allowlist: [127.0.0.1, '::1']
 notifications:
-  telegram_enabled: false
+  telegram_enabled: true
+  status_interval_seconds: 3600
 wazuh:
   enabled: false
   alerts_file: /var/ossec/logs/alerts/alerts.json
