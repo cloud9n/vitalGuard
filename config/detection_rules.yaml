@@ -1,0 +1,7 @@
+rules:
+  ssh_brute_force: {severity: high, enabled: true}
+  root_login_attempt: {severity: high, enabled: true}
+  file_tampering: {severity: high, enabled: true}
+  privileged_group_change: {severity: critical, enabled: true}
+  suspicious_port: {severity: medium, enabled: true}
+  security_service_failure: {severity: high, enabled: true}

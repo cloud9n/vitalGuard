@@ -1,0 +1,23 @@
+app:
+  host: localhost
+  state_dir: ./state
+  log_file: ./logs/vitalguard.jsonl
+  poll_interval_seconds: 10
+  approval_mode: true
+monitoring:
+  auth_log_paths: [/var/log/secure, /var/log/auth.log]
+  critical_files: [/etc/passwd, /etc/shadow, /etc/group, /etc/sudoers, /etc/ssh/sshd_config, /etc/hosts]
+  allowed_ports: [22, 80, 443]
+  critical_services: [sshd, firewalld, auditd, wazuh-agent]
+detection:
+  brute_force_threshold: 5
+  brute_force_window_seconds: 300
+  incident_dedup_seconds: 900
+response:
+  block_duration_seconds: 3600
+  allowlist: [127.0.0.1, '::1']
+notifications:
+  telegram_enabled: false
+wazuh:
+  enabled: false
+  alerts_file: /var/ossec/logs/alerts/alerts.json

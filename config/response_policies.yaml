@@ -1,0 +1,13 @@
+policies:
+  ssh_brute_force:
+    action: block_ip
+    require_approval: true
+  file_tampering:
+    action: notify_only
+    require_approval: true
+  privileged_group_change:
+    action: notify_only
+    require_approval: true
+  security_service_failure:
+    action: restart_service
+    require_approval: true
