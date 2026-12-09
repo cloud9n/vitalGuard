@@ -1,4 +1,5 @@
 import json, os, urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 try:
@@ -53,6 +54,17 @@ class TelegramNotifier:
             f"Open incidents: {open_count}\n"
             f"High/Critical incidents: {high_count}\n"
             f"Approval mode: {'ON' if approval_mode else 'OFF'}"
+        )
+        return self.send(message)
+
+    def send_shutdown(self, hostname, reason):
+        """Notify the administrator that the process received a shutdown request."""
+        message = (
+            "⚠️ VitalGuard shutdown detected\n\n"
+            f"Host: {hostname}\n"
+            "Status: STOPPING\n"
+            f"Reason: {reason}\n"
+            f"Detected: {datetime.now(timezone.utc).isoformat()}"
         )
         return self.send(message)
 

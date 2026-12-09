@@ -1,0 +1,21 @@
+Use a disposable test file, not a real system file.
+1. Create the test file:
+New-Item -ItemType Directory -Force .\test-fixtures
+Set-Content .\test-fixtures\integrity-test.txt "original content"
+2. Edit config/config.yaml:
+monitoring:
+  critical_files:
+    - C:/vitalGuard/test-fixtures/integrity-test.txt
+3. Start VitalGuard and let it run for at least one polling cycle:
+$env:PYTHONPATH = "."
+.\.venv\Scripts\python.exe main.py
+The first scan creates the trusted baseline. Stop it with Ctrl+C.
+4. Start it again, then modify the file from another PowerShell window:
+Set-Content C:\vitalGuard\test-fixtures\integrity-test.txt "changed content"
+Within about 10 seconds, VitalGuard should detect the change as a high-severity file_tampering incident.
+
+Check the result:
+Get-Content .\state\incidents.jsonl -Tail 1
+You can also send /report to the configured Telegram chat.
+
+Note: the current implementation records file-integrity incidents but does not send an immediate Telegram message for every incident; Telegram reports show them. The shutdown alert itself is immediate.

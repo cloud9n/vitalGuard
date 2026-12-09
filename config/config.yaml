@@ -6,9 +6,11 @@ app:
   approval_mode: true
 monitoring:
   auth_log_paths: [/var/log/secure, /var/log/auth.log]
-  critical_files: [/etc/passwd, /etc/shadow, /etc/group, /etc/sudoers, /etc/ssh/sshd_config, /etc/hosts]
+  critical_files:
+    - C:/vitalGuard/test-fixtures/integrity-test.txt
   allowed_ports: [22, 80, 443]
   critical_services: [sshd, firewalld, auditd, wazuh-agent]
+
 detection:
   brute_force_threshold: 5
   brute_force_window_seconds: 300
@@ -18,6 +20,7 @@ response:
   allowlist: [127.0.0.1, '::1']
 notifications:
   telegram_enabled: true
+  shutdown_alert_enabled: true
   status_interval_seconds: 3600
 wazuh:
   enabled: false

@@ -1,1 +1,6 @@
-{}
+{
+  "C:/vitalGuard/test-fixtures/integrity-test.txt": {
+    "sha256": "88c9f0a365abeb4c73a232b090e3fbbc7a2e38975a8700061dbc9f879a351dd7",
+    "created_at": "2026-12-09T06:11:16.018267+00:00"
+  }
+}

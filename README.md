@@ -57,7 +57,27 @@ m = IncidentManager("state", "logs/vitalguard.jsonl")
 r = ReportGenerator(m); r.write_json("report.json"); r.write_html("report.html")
 ```
 
-Telegram uses `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`; unavailable Telegram does not stop collection. Secrets are never placed in YAML or source. When `notifications.telegram_enabled` is set to `true`, VitalGuard sends a startup status report and periodic status reports using `status_interval_seconds`.
+### Cross-platform reporting test
+
+Use the included safe demonstration script to generate sample incidents and verify both JSON and HTML reporting. It works on Windows and Linux and does not contact Telegram or execute firewall/service actions.
+
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\test_reporting.py
+```
+
+Linux:
+
+```bash
+.venv/bin/python scripts/test_reporting.py
+```
+
+Reports are written to `demo-report-output/security-report.json` and `demo-report-output/security-report.html`. To use another output directory on either platform, add `--output-dir path/to/output`.
+
+Telegram uses `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`; unavailable Telegram does not stop collection. Secrets are never placed in YAML or source. When `notifications.telegram_enabled` is set to `true`, VitalGuard sends a startup status report, periodic status reports using `status_interval_seconds`, and a shutdown alert when it receives Ctrl+C or a service-stop signal. Set `notifications.shutdown_alert_enabled` to `false` to disable the shutdown alert.
+
+Shutdown alerts cover graceful shutdown requests such as Ctrl+C and SIGTERM. A force-kill (`SIGKILL`), power loss, crash before the notification can be sent, or network outage cannot be reported synchronously by the process; use an external supervisor/heartbeat if those cases must also be detected.
 
 ### Telegram setup with `.env`
 

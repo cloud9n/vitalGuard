@@ -1,6 +1,7 @@
 import time
 import sys
 import socket
+import signal
 from datetime import datetime, timezone
 from core.config import load_config
 from core.event_processor import EventProcessor
@@ -51,8 +52,20 @@ if __name__ == "__main__":
     incidents = IncidentManager(config["app"]["state_dir"], config["app"]["log_file"])
     telegram = TelegramNotifier()
     telegram_enabled = config.get("notifications", {}).get("telegram_enabled", False) and telegram.configured
+    shutdown_alert_enabled = config.get("notifications", {}).get("shutdown_alert_enabled", True)
     last_status = 0
     telegram_offset = None
+    shutdown_reason = {"value": None}
+
+    def request_shutdown(signum, _frame):
+        shutdown_reason["value"] = f"Received {signal.Signals(signum).name}"
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGINT, request_shutdown)
+    for signal_name in ("SIGTERM", "SIGBREAK"):
+        shutdown_signal = getattr(signal, signal_name, None)
+        if shutdown_signal is not None:
+            signal.signal(shutdown_signal, request_shutdown)
     if telegram_enabled:
         telegram.send_status(socket.gethostname(), incidents, config["app"].get("approval_mode", True))
         last_status = time.monotonic()
@@ -82,4 +95,8 @@ if __name__ == "__main__":
                 last_status = time.monotonic()
             time.sleep(config["app"].get("poll_interval_seconds", 10))
     except KeyboardInterrupt:
-        print("\nVitalGuard stopped safely.")
+        reason = shutdown_reason["value"] or "Keyboard interrupt"
+        print(f"\nVitalGuard stopped safely ({reason}).")
+    finally:
+        if telegram_enabled and shutdown_alert_enabled:
+            telegram.send_shutdown(socket.gethostname(), shutdown_reason["value"] or "Process exited")
